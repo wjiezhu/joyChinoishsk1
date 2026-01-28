@@ -1,15 +1,18 @@
-import React, { useState, useEffect } from 'react';
+
+import React, { useState, useEffect, useRef } from 'react';
 import { QUESTION_BANK } from '../constants';
-import { QuestionItem, GroupType, UserState } from '../types';
+import { QuestionItem, GroupType } from '../types';
+import { sendDataToBackend, QuestionDetail } from '../services/api';
 import Button from './Button';
 
 interface SyntaxTestModuleProps {
+  studentId: string;
   groupType: GroupType;
   onComplete: (preScore: number, postScore: number) => void;
   onBack: () => void;
 }
 
-const SyntaxTestModule: React.FC<SyntaxTestModuleProps> = ({ groupType, onComplete, onBack }) => {
+const SyntaxTestModule: React.FC<SyntaxTestModuleProps> = ({ studentId, groupType, onComplete, onBack }) => {
   // Filter questions by stage
   const preQuestions = QUESTION_BANK.filter(q => q.stage === 'pre');
   const practiceQuestions = QUESTION_BANK.filter(q => q.stage === 'practice');
@@ -23,11 +26,19 @@ const SyntaxTestModule: React.FC<SyntaxTestModuleProps> = ({ groupType, onComple
   const [showFeedback, setShowFeedback] = useState(false);
   const [scores, setScores] = useState({ pre: 0, post: 0 });
   const [isFinished, setIsFinished] = useState(false);
+  
+  // Data Collection States
+  const [startTime] = useState(Date.now());
+  const [questionStartTime, setQuestionStartTime] = useState(Date.now());
+  const collectedDataRef = useRef<QuestionDetail[]>([]);
 
   const currentQuestion = allQuestions[currentIndex];
   
-  // Identify current stage based on question ID mapping or index ranges
-  // Since we concatenated them in order, we can rely on the question's 'stage' property
+  // Update question start time when index changes
+  useEffect(() => {
+    setQuestionStartTime(Date.now());
+  }, [currentIndex]);
+
   const currentStage = currentQuestion?.stage;
 
   const handleOptionSelect = (option: string) => {
@@ -38,8 +49,19 @@ const SyntaxTestModule: React.FC<SyntaxTestModuleProps> = ({ groupType, onComple
   const handleSubmit = () => {
     if (!selectedOption) return;
 
+    const now = Date.now();
+    const latency = now - questionStartTime;
     const isCorrect = selectedOption === currentQuestion.correct;
     
+    // Log data for this question
+    collectedDataRef.current.push({
+      id: currentQuestion.id,
+      stage: currentQuestion.stage,
+      isCorrect: isCorrect,
+      selectedOption: selectedOption,
+      latency: latency
+    });
+
     // Score tracking (Silent)
     if (currentStage === 'pre' && isCorrect) {
       setScores(prev => ({ ...prev, pre: prev.pre + 1 }));
@@ -64,14 +86,48 @@ const SyntaxTestModule: React.FC<SyntaxTestModuleProps> = ({ groupType, onComple
     if (currentIndex < allQuestions.length - 1) {
       setCurrentIndex(prev => prev + 1);
     } else {
-      // Finish
-      setIsFinished(true);
-      onComplete(scores.pre, currentQuestion.stage === 'post' && selectedOption === currentQuestion.correct ? scores.post + 1 : scores.post);
+      finishExam();
     }
   };
 
-  // Intermediate screen between stages? 
-  // For simplicity in a single flow, we can just use a header to indicate the section.
+  const finishExam = () => {
+    setIsFinished(true);
+    
+    // Calculate final score for passing up
+    // Note: The last question score update in handleNext might be tricky with React state batching
+    // But since we updated state in handleSubmit, it should be mostly fine. 
+    // However, for the very last question (Post-test), we need to ensure it's counted if we came from handleSubmit -> handleNext immediately.
+    // The previous logic passed (scores.post + 1) in the onComplete call if the last one was correct.
+    // We will replicate that logic for the API payload to be safe.
+    
+    // Check if last question was correct to adjust final score for display/API
+    const lastQ = allQuestions[allQuestions.length - 1];
+    const lastData = collectedDataRef.current[collectedDataRef.current.length - 1];
+    const finalPostScore = (lastQ.stage === 'post' && lastData?.isCorrect) 
+      ? scores.post // State might already be updated? React state updates are scheduled. 
+                    // Actually, setScores in handleSubmit triggers a re-render. 
+                    // But handleNext is called immediately in pre/post. 
+                    // So 'scores' variable here might be the OLD value.
+      : scores.post; 
+    
+    // Better Approach: Re-calculate scores from collectedDataRef to be 100% accurate for the API
+    const calculatedPre = collectedDataRef.current.filter(d => d.stage === 'pre' && d.isCorrect).length;
+    const calculatedPost = collectedDataRef.current.filter(d => d.stage === 'post' && d.isCorrect).length;
+
+    // Send data to backend
+    sendDataToBackend({
+      type: 'SYNTAX_EXAM',
+      studentId,
+      groupType,
+      preScore: calculatedPre,
+      postScore: calculatedPost,
+      startTime,
+      endTime: Date.now(),
+      details: collectedDataRef.current
+    });
+
+    onComplete(calculatedPre, calculatedPost);
+  };
 
   if (isFinished) {
     return (
@@ -79,7 +135,8 @@ const SyntaxTestModule: React.FC<SyntaxTestModuleProps> = ({ groupType, onComple
         <div className="mb-6 text-6xl">🎉</div>
         <h2 className="text-3xl font-bold text-indigo-900 mb-4">Module Terminé !</h2>
         <p className="text-slate-600 mb-8 text-lg">
-          Vous avez complété toutes les étapes. Vous avez reçu le badge <br/>
+          Les données ont été enregistrées.<br/>
+          Vous avez reçu le badge <br/>
           <span className="font-bold text-indigo-600">"Maître de la Logique"</span>.
         </p>
         <Button onClick={onBack} fullWidth>Retour au Menu</Button>

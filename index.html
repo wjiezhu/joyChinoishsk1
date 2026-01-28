@@ -2,16 +2,25 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <title>HSK1ReviewWithJoy</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
       @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Poppins:wght@300;400;600&display=swap');
       body {
         font-family: 'Poppins', sans-serif;
+        /* Ensure app takes full height and handles iOS bounce behavior */
+        min-height: 100vh;
+        overscroll-behavior-y: none;
+        -webkit-tap-highlight-color: transparent;
       }
       .zh-text {
         font-family: 'Noto Sans SC', sans-serif;
+      }
+      /* Hide scrollbar for cleaner mobile look */
+      ::-webkit-scrollbar {
+        width: 0px;
+        background: transparent;
       }
     </style>
   <script type="importmap">

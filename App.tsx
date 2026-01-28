@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Login from './components/Login';
 import VocabularyModule from './components/VocabularyModule';
 import SyntaxTestModule from './components/SyntaxTestModule';
@@ -9,22 +9,58 @@ import AdminPanel from './components/AdminPanel';
 import { UserState, ViewState, GroupType } from './types';
 import { VOCABULARY_DATA } from './constants';
 
+const INITIAL_STATE: UserState = {
+  studentId: null,
+  groupType: null,
+  badges: [],
+  examStage: 0,
+  scores: { pre: 0, post: 0 },
+  startTime: null,
+  isLoggedIn: false,
+  viewedVocabCards: new Set(),
+  syntaxTestCompleted: false,
+  completedWorkbookLessons: [],
+};
+
 const App: React.FC = () => {
-  const [userState, setUserState] = useState<UserState>({
-    studentId: null,
-    groupType: null,
-    badges: [],
-    examStage: 0,
-    scores: { pre: 0, post: 0 },
-    startTime: null,
-    isLoggedIn: false,
-    viewedVocabCards: new Set(),
-    syntaxTestCompleted: false,
-    completedWorkbookLessons: [],
+  // 1. Initialize State from LocalStorage (Persistence for Mobile)
+  const [userState, setUserState] = useState<UserState>(() => {
+    try {
+      const saved = localStorage.getItem('hsk1_user_state');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        // Rehydrate Set for viewedVocabCards (JSON doesn't store Sets)
+        return {
+          ...parsed,
+          viewedVocabCards: new Set(parsed.viewedVocabCards || [])
+        };
+      }
+    } catch (e) {
+      console.error("Failed to load state", e);
+    }
+    return INITIAL_STATE;
   });
 
   const [currentView, setCurrentView] = useState<ViewState>('LOGIN');
   const [isAdminOpen, setIsAdminOpen] = useState(false);
+
+  // 2. Save State to LocalStorage whenever it changes
+  useEffect(() => {
+    if (userState.isLoggedIn) {
+      const stateToSave = {
+        ...userState,
+        viewedVocabCards: Array.from(userState.viewedVocabCards) // Convert Set to Array for JSON
+      };
+      localStorage.setItem('hsk1_user_state', JSON.stringify(stateToSave));
+    }
+  }, [userState]);
+
+  // Restore View based on login status on mount
+  useEffect(() => {
+    if (userState.isLoggedIn && currentView === 'LOGIN') {
+      setCurrentView('DASHBOARD');
+    }
+  }, []);
 
   const handleLogin = (studentId: string, groupType: GroupType) => {
     setUserState(prev => ({
@@ -95,8 +131,9 @@ const App: React.FC = () => {
       )}
 
       {/* Header (Visible after login) */}
+      {/* Added pt-[env(safe-area-inset-top)] for iOS Notch/Dynamic Island support */}
       {userState.isLoggedIn && (
-        <header className="bg-white shadow-sm sticky top-0 z-10">
+        <header className="bg-white shadow-sm sticky top-0 z-10 pt-[env(safe-area-inset-top)]">
           <div className="max-w-5xl mx-auto px-4 py-4 flex justify-between items-center">
             <div className="flex items-center gap-2">
               <span className="text-xl">🐲</span>
@@ -119,16 +156,17 @@ const App: React.FC = () => {
         </header>
       )}
 
-      <main className="container mx-auto px-4 py-8">
+      {/* Main Container: Added pb-[env(safe-area-inset-bottom)] for iOS Home Indicator support */}
+      <main className="container mx-auto px-4 py-8 pb-[env(safe-area-inset-bottom)]">
         {currentView === 'LOGIN' && (
           <Login onLogin={handleLogin} />
         )}
 
         {currentView === 'DASHBOARD' && (
           <div className="max-w-5xl mx-auto">
-             <div className="text-center mb-12 animate-fade-in">
+             <div className="text-center mb-12 animate-fade-in pt-4">
                <h2 className="text-3xl font-bold text-slate-800 mb-4">
-                 Bienvenue, étudiant {userState.studentId} !
+                 Bienvenue, {userState.studentId} !
                </h2>
                <p className="text-slate-500 text-lg">Choisissez une activité pour commencer.</p>
              </div>
@@ -214,6 +252,7 @@ const App: React.FC = () => {
 
         {currentView === 'SYNTAX_TEST' && userState.groupType && (
           <SyntaxTestModule 
+            studentId={userState.studentId || "Guest"}
             groupType={userState.groupType} 
             onComplete={handleSyntaxComplete}
             onBack={() => setCurrentView('DASHBOARD')}
@@ -222,6 +261,7 @@ const App: React.FC = () => {
 
         {currentView === 'WORKBOOK' && (
           <WorkbookModule 
+            studentId={userState.studentId || "Guest"}
             onBack={() => setCurrentView('DASHBOARD')}
             completedLessons={userState.completedWorkbookLessons}
             onLessonComplete={handleWorkbookLessonComplete}

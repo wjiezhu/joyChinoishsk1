@@ -1,14 +1,17 @@
+
 import React, { useState } from 'react';
 import { WORKBOOK_DATA } from '../workbook_data';
+import { sendDataToBackend } from '../services/api';
 import Button from './Button';
 
 interface WorkbookModuleProps {
+  studentId: string;
   onBack: () => void;
   completedLessons: number[];
   onLessonComplete: (lesson: number) => void;
 }
 
-const WorkbookModule: React.FC<WorkbookModuleProps> = ({ onBack, completedLessons, onLessonComplete }) => {
+const WorkbookModule: React.FC<WorkbookModuleProps> = ({ studentId, onBack, completedLessons, onLessonComplete }) => {
   const [selectedLesson, setSelectedLesson] = useState<number | null>(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
@@ -54,6 +57,13 @@ const WorkbookModule: React.FC<WorkbookModuleProps> = ({ onBack, completedLesson
     } else {
       // Lesson Complete
       if (selectedLesson) {
+          sendDataToBackend({
+            type: 'WORKBOOK',
+            studentId,
+            lesson: selectedLesson,
+            timestamp: Date.now()
+          });
+
           onLessonComplete(selectedLesson);
           alert(`🎉 Leçon ${selectedLesson} terminée !`);
           setSelectedLesson(null);
