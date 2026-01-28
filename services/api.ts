@@ -1,16 +1,18 @@
 
 // services/api.ts
 
-// 🚨 REMPLACER CECI PAR L'URL DE VOTRE GOOGLE APPS SCRIPT WEB APP
-// 🚨 REPLACE THIS WITH YOUR GOOGLE APPS SCRIPT WEB APP URL
-const API_ENDPOINT = "https://script.google.com/macros/s/YOUR_SCRIPT_ID_HERE/exec"; 
+// 🚨 URL provided by user. 
+// NOTE: ".../dev" URLs are for testing and require the owner to be logged in. 
+// For public student access, ensure you use the Deployment URL ending in ".../exec".
+const API_ENDPOINT = "https://script.google.com/macros/s/AKfycbz9OmDmH2ML3VLfK8vcGPFN-vb6bJ6S1jWHf3l8Y1o/dev"; 
 
 export interface QuestionDetail {
   id: number;
   stage: string;
   isCorrect: boolean;
-  selectedOption: string;
+  selectedOption: string; // Or constructed sentence
   latency: number; // in milliseconds
+  attempts?: number; // For Scramble tasks
 }
 
 export interface SyntaxExamPayload {
@@ -32,24 +34,19 @@ export interface WorkbookPayload {
 }
 
 export const sendDataToBackend = async (data: SyntaxExamPayload | WorkbookPayload) => {
-  if (API_ENDPOINT.includes("YOUR_SCRIPT_ID_HERE")) {
-    console.warn("API Endpoint not configured. Data not sent:", data);
-    return;
-  }
-
   try {
-    // Using 'no-cors' mode is standard for posting to Google Apps Script from frontend
-    // Note: You won't get a readable JSON response in 'no-cors' mode, but the POST works.
+    // We use 'no-cors' and 'text/plain' to strictly avoid CORS preflight (OPTIONS) requests.
+    // Google Apps Script doPost handles text/plain body parsing via JSON.parse(e.postData.contents).
     await fetch(API_ENDPOINT, {
       method: 'POST',
-      mode: 'no-cors',
+      mode: 'no-cors', 
       headers: {
-        'Content-Type': 'application/json',
+        'Content-Type': 'text/plain', 
       },
       body: JSON.stringify(data),
     });
-    console.log("Data successfully sent to backend:", data);
+    console.log("✅ Data successfully sent to backend:", data);
   } catch (error) {
-    console.error("Failed to send data to backend:", error);
+    console.error("❌ Failed to send data to backend:", error);
   }
 };

@@ -7,12 +7,15 @@ export interface VocabularyItem {
 }
 
 export type TestStage = 'pre' | 'practice' | 'post';
+export type QuestionType = 'mcq' | 'scramble';
 
 export interface QuestionItem {
   id: number;
   stage: TestStage;
+  type?: QuestionType; // Optional for backward compatibility, default to mcq if undefined
   question: string;
-  options: string[];
+  options?: string[]; // For MCQ
+  words?: string[];   // For Scramble
   correct: string;
   feedback_fr: string;
 }
@@ -23,34 +26,32 @@ export interface UserState {
   studentId: string | null;
   groupType: GroupType | null;
   badges: string[];
-  examStage: number; // For tracking progress within the Syntax Test module flow
+  examStage: number; 
   scores: {
     pre: number;
     post: number;
   };
   startTime: number | null;
   isLoggedIn: boolean;
-  viewedVocabCards: Set<string>; // Track hanzi of viewed cards
+  viewedVocabCards: Set<string>; 
   syntaxTestCompleted: boolean;
-  completedWorkbookLessons: number[]; // Track completed workbook lessons
+  completedWorkbookLessons: number[]; 
 }
 
 export type ViewState = 'LOGIN' | 'DASHBOARD' | 'VOCABULARY' | 'SYNTAX_TEST' | 'WORKBOOK' | 'GRAMMAR';
 
-// New Types for Workbook
-export type WorkbookQuestionType = 'match' | 'fill'; // Match sentence or Fill blank
+export type WorkbookQuestionType = 'match' | 'fill'; 
 
 export interface WorkbookQuestion {
   id: string;
   lesson: number;
   type: WorkbookQuestionType;
-  question: string; // The prompt or sentence with blank
+  question: string; 
   pinyin?: string;
-  options: { label: string; value: string; pinyin?: string }[]; // Label: A,B,C... Value: content
-  correctAnswer: string; // The label (A, B, C...) or the word
+  options: { label: string; value: string; pinyin?: string }[]; 
+  correctAnswer: string; 
 }
 
-// New Types for Grammar Module
 export interface GrammarExample {
   hanzi: string;
   pinyin: string;
@@ -59,7 +60,7 @@ export interface GrammarExample {
 
 export interface GrammarPoint {
   title: string;
-  explanation: string; // Explanation in French
+  explanation: string; 
   examples: GrammarExample[];
 }
 

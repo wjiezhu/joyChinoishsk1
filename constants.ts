@@ -1,3 +1,4 @@
+
 import { VocabularyItem, QuestionItem } from './types';
 
 export const VOCABULARY_DATA: VocabularyItem[] = [
@@ -181,271 +182,281 @@ export const VOCABULARY_DATA: VocabularyItem[] = [
 
 export const QUESTION_BANK: QuestionItem[] = [
   // ==========================================
-  // PRE-TEST (SET A) - 10 Questions
+  // PRE-TEST (SET A) - 10 Static MCQs
   // ==========================================
-  // Point 1: Word Order (Time)
   {
     id: 101,
     stage: 'pre',
+    type: 'mcq',
     question: 'Wǒ ___ qù xuéxiào. (Je vais à l\'école demain)',
     options: ['míngtiān (demain)', 'shénme (quoi)', 'ma (est-ce que)'],
     correct: 'míngtiān (demain)',
-    feedback_fr: "Le temps (demain) se place généralement avant le verbe ou au tout début de la phrase.",
+    feedback_fr: "Le temps (demain) se place avant le verbe.",
   },
-  // Point 2: Location (zài)
   {
     id: 102,
     stage: 'pre',
+    type: 'mcq',
     question: 'Tā ___ jiā chī fàn. (Il mange à la maison)',
     options: ['zài (être à)', 'qù (aller)', 'yǒu (avoir)'],
     correct: 'zài (être à)',
-    feedback_fr: "Pour indiquer le lieu d'une action, on utilise 'zài' + Lieu + Verbe.",
+    feedback_fr: "Pour le lieu : 'zài' + Lieu + Verbe.",
   },
-  // Point 3: Auxiliary Verb (xiǎng)
   {
     id: 103,
     stage: 'pre',
+    type: 'mcq',
     question: 'Wǒ ___ hē shuǐ. (Je veux boire de l\'eau)',
     options: ['xiǎng (vouloir)', 'shénme (quoi)', 'ne (et toi)'],
     correct: 'xiǎng (vouloir)',
-    feedback_fr: "Le verbe auxiliaire (vouloir) se place avant le verbe principal.",
+    feedback_fr: "Le verbe auxiliaire (vouloir) se place avant le verbe.",
   },
-  // Point 4: Possession (de)
   {
     id: 104,
     stage: 'pre',
+    type: 'mcq',
     question: 'Zhè shì wǒ ___ shū. (C\'est mon livre)',
     options: ['de (de/mon)', 'ma (est-ce que)', 'bù (ne...pas)'],
     correct: 'de (de/mon)',
-    feedback_fr: "'de' marque la possession (mon livre = wǒ de shū).",
+    feedback_fr: "'de' marque la possession.",
   },
-  // Point 5: Question Word (nǎr)
   {
     id: 105,
     stage: 'pre',
+    type: 'mcq',
     question: 'Nǐ qù ___? (Où vas-tu ?)',
     options: ['nǎr (où)', 'shéi (qui)', 'shénme (quoi)'],
     correct: 'nǎr (où)',
     feedback_fr: "Le mot interrogatif 'nǎr' remplace le lieu.",
   },
-  // Point 6: Existence (yǒu)
   {
     id: 106,
     stage: 'pre',
+    type: 'mcq',
     question: 'Zhuōzi shang ___ yī běn shū. (Il y a un livre sur la table)',
     options: ['yǒu (il y a)', 'shì (être)', 'zài (être à)'],
     correct: 'yǒu (il y a)',
     feedback_fr: "Pour dire 'il y a' ou exprimer l'existence, on utilise 'yǒu'.",
   },
-  // Point 7: Emphasis (shì...de)
   {
     id: 107,
     stage: 'pre',
+    type: 'mcq',
     question: 'Wǒ ___ zuò fēijī lái de. (C\'est en avion que je suis venu)',
     options: ['shì (être)', 'yǒu (avoir)', 'huì (savoir)'],
     correct: 'shì (être)',
-    feedback_fr: "La structure 'shì...de' sert à mettre l'accent sur le moyen, le temps ou le lieu d'une action passée.",
+    feedback_fr: "La structure 'shì...de' sert à mettre l'accent sur le moyen.",
   },
-  // Point 8: Ability (huì)
   {
     id: 108,
     stage: 'pre',
+    type: 'mcq',
     question: 'Wǒ ___ shuō Hànyǔ. (Je sais parler chinois)',
     options: ['huì (savoir)', 'shì (être)', 'jǐ (combien)'],
     correct: 'huì (savoir)',
-    feedback_fr: "'Huì' exprime une capacité acquise par l'apprentissage.",
+    feedback_fr: "'Huì' exprime une capacité acquise.",
   },
-  // Point 9: Negation (bù)
   {
     id: 109,
     stage: 'pre',
+    type: 'mcq',
     question: 'Wǒ ___ shì lǎoshī. (Je ne suis pas professeur)',
     options: ['bú (ne...pas)', 'méi (n\'avoir pas)', 'bié (impératif)'],
     correct: 'bú (ne...pas)',
-    feedback_fr: "'Bù' est la négation standard pour 'shì' (être).",
+    feedback_fr: "'Bù' est la négation standard pour 'shì'.",
   },
-  // Point 10: Too... (tài...le)
   {
     id: 110,
     stage: 'pre',
+    type: 'mcq',
     question: 'Jīntiān tiānqì ___ rè le. (Il fait trop chaud aujourd\'hui)',
     options: ['tài (trop)', 'hěn (très)', 'duō (beaucoup)'],
     correct: 'tài (trop)',
-    feedback_fr: "La structure 'tài...le' exprime l'excès (trop).",
+    feedback_fr: "La structure 'tài...le' exprime l'excès.",
   },
 
   // ==========================================
-  // PRACTICE - 10 Mixed Questions
+  // PRACTICE - 10 SCRAMBLED SENTENCES
   // ==========================================
   {
     id: 201,
     stage: 'practice',
-    question: 'Nǐ hē ___? (Qu\'est-ce que tu bois ?)',
-    options: ['shénme (quoi)', 'ma (est-ce que)', 'ne (et toi)'],
-    correct: 'shénme (quoi)',
-    feedback_fr: "Le pronom interrogatif 'shénme' prend la place de l'objet (l'eau, le thé) dans la phrase.",
+    type: 'scramble',
+    question: "Remettez dans l'ordre: Qu'est-ce que tu bois ?",
+    words: ['Nǐ', 'hē', 'shénme', '?'],
+    correct: 'Nǐ hē shénme ?',
+    feedback_fr: "Ordre: Sujet (Nǐ) + Verbe (hē) + Objet Interrogatif (shénme) ?",
   },
   {
     id: 202,
     stage: 'practice',
-    question: 'Tā ___ lǎoshī ma? (Est-il professeur ?)',
-    options: ['shì (être)', 'yǒu (avoir)', 'zài (à)'],
-    correct: 'shì (être)',
-    feedback_fr: "'Shì' fonctionne comme le verbe 'être' pour lier le sujet à son identité.",
+    type: 'scramble',
+    question: "Remettez dans l'ordre: Est-il professeur ?",
+    words: ['Tā', 'shì', 'lǎoshī', 'ma', '?'],
+    correct: 'Tā shì lǎoshī ma ?',
+    feedback_fr: "Ordre: Sujet + shì + Nom + ma (particule question) ?",
   },
   {
     id: 203,
     stage: 'practice',
-    question: 'Wǒ ___ sān gè. (J\'en ai trois)',
-    options: ['yǒu (avoir)', 'shì (être)', 'qù (aller)'],
-    correct: 'yǒu (avoir)',
-    feedback_fr: "'Yǒu' exprime la possession.",
+    type: 'scramble',
+    question: "Remettez dans l'ordre: J'en ai trois.",
+    words: ['Wǒ', 'yǒu', 'sān', 'gè', '.'],
+    correct: 'Wǒ yǒu sān gè .',
+    feedback_fr: "Ordre: Sujet + yǒu (avoir) + Nombre + Classificateur.",
   },
   {
     id: 204,
     stage: 'practice',
-    question: 'Zhè shì ___? (C\'est qui ?)',
-    options: ['shéi (qui)', 'nǎr (où)', 'zěnme (comment)'],
-    correct: 'shéi (qui)',
-    feedback_fr: "Pour demander l'identité d'une personne, on utilise 'shéi'.",
+    type: 'scramble',
+    question: "Remettez dans l'ordre: C'est qui ?",
+    words: ['Zhè', 'shì', 'shéi', '?'],
+    correct: 'Zhè shì shéi ?',
+    feedback_fr: "Ordre: Sujet (Ceci) + shì (être) + Qui (shéi) ?",
   },
   {
     id: 205,
     stage: 'practice',
-    question: 'Míngtiān wǒ ___ Běijīng. (Demain je vais à Pékin)',
-    options: ['qù (aller)', 'zài (être à)', 'lái (venir)'],
-    correct: 'qù (aller)',
-    feedback_fr: "'Qù' indique un mouvement vers un lieu.",
+    type: 'scramble',
+    question: "Remettez dans l'ordre: Demain je vais à Pékin.",
+    words: ['Míngtiān', 'wǒ', 'qù', 'Běijīng', '.'],
+    correct: 'Míngtiān wǒ qù Běijīng .',
+    feedback_fr: "Ordre: Temps (Míngtiān) + Sujet + Verbe (qù) + Lieu.",
   },
   {
     id: 206,
     stage: 'practice',
-    question: 'Nǐ ___ zuò? (Comment fais-tu ?)',
-    options: ['zěnme (comment)', 'shénme (quoi)', 'shéi (qui)'],
-    correct: 'zěnme (comment)',
-    feedback_fr: "'Zěnme' se place avant le verbe pour demander le moyen ou la manière.",
+    type: 'scramble',
+    question: "Remettez dans l'ordre: Je ne l'aime pas.",
+    words: ['Wǒ', 'bù', 'xǐhuan', 'tā', '.'],
+    correct: 'Wǒ bù xǐhuan tā .',
+    feedback_fr: "Négation: Sujet + bù + Verbe + Objet.",
   },
   {
     id: 207,
     stage: 'practice',
-    question: 'Píngguǒ ___ qián? (Combien coûte la pomme ?)',
-    options: ['duōshao (combien)', 'jǐ (combien)', 'zěnme (comment)'],
-    correct: 'duōshao (combien)',
-    feedback_fr: "'Duōshao' est utilisé pour les quantités indéterminées ou les prix.",
+    type: 'scramble',
+    question: "Remettez dans l'ordre: Combien ça coûte ?",
+    words: ['Duōshao', 'qián', '?'],
+    correct: 'Duōshao qián ?',
+    feedback_fr: "Expression figée: Duōshao (combien) + qián (argent) ?",
   },
   {
     id: 208,
     stage: 'practice',
-    question: 'Wǒ ___ xǐhuan tā. (Je ne l\'aime pas)',
-    options: ['bù (ne...pas)', 'méi (n\'avoir pas)', 'bié (ne fais pas)'],
-    correct: 'bù (ne...pas)',
-    feedback_fr: "'Bù' est la négation standard pour le présent et le futur, et pour les verbes comme aimer ou vouloir.",
+    type: 'scramble',
+    question: "Remettez dans l'ordre: Il est en train de travailler.",
+    words: ['Tā', 'zài', 'gōngzuò', 'ne', '.'],
+    correct: 'Tā zài gōngzuò ne .',
+    feedback_fr: "Action en cours: Sujet + zài + Verbe + ne.",
   },
   {
     id: 209,
     stage: 'practice',
-    question: 'Tā zài ___? (Que fait-il ? / Il est en train de faire quoi ?)',
-    options: ['zuò shénme', 'zài nǎr', 'shéi'],
-    correct: 'zuò shénme',
-    feedback_fr: "'Zuò shénme' signifie 'faire quoi'.",
+    type: 'scramble',
+    question: "Remettez dans l'ordre: Je sais parler chinois.",
+    words: ['Wǒ', 'huì', 'shuō', 'Hànyǔ', '.'],
+    correct: 'Wǒ huì shuō Hànyǔ .',
+    feedback_fr: "Capacité: Sujet + huì (savoir) + Verbe + Objet.",
   },
   {
     id: 210,
     stage: 'practice',
-    question: 'Xiànzài ___ diǎn? (Quelle heure est-il ?)',
-    options: ['jǐ (combien)', 'duōshao (combien)', 'hǎo (bon)'],
-    correct: 'jǐ (combien)',
-    feedback_fr: "Pour l'heure (inférieure à 12), on utilise toujours 'jǐ'.",
+    type: 'scramble',
+    question: "Remettez dans l'ordre: Il fait trop chaud.",
+    words: ['Tiānqì', 'tài', 'rè', 'le', '.'],
+    correct: 'Tiānqì tài rè le .',
+    feedback_fr: "Excès: Sujet + tài (trop) + Adjectif + le.",
   },
 
   // ==========================================
-  // POST-TEST (SET B) - 10 Parallel Questions
+  // POST-TEST (SET B) - 10 Parallel MCQs
   // ==========================================
-  // Point 1: Word Order (Time)
   {
     id: 301,
     stage: 'post',
+    type: 'mcq',
     question: 'Tā ___ qù Běijīng. (Il va à Pékin lundi)',
     options: ['xīngqī yī (lundi)', 'shéi (qui)', 'nǎr (où)'],
     correct: 'xīngqī yī (lundi)',
     feedback_fr: "Rappel: Le temps se place avant le verbe.",
   },
-  // Point 2: Location (zài)
   {
     id: 302,
     stage: 'post',
+    type: 'mcq',
     question: 'Wǒmen ___ fànguǎn hē chá. (Nous buvons du thé au restaurant)',
     options: ['zài (être à)', 'qù (aller)', 'huì (savoir)'],
     correct: 'zài (être à)',
     feedback_fr: "Rappel: 'zài' + Lieu + Verbe.",
   },
-  // Point 3: Auxiliary Verb (xiǎng/yào)
   {
     id: 303,
     stage: 'post',
+    type: 'mcq',
     question: 'Tā ___ chī mǐfàn. (Il veut manger du riz)',
     options: ['xiǎng (vouloir)', 'shénme (quoi)', 'le (particule)'],
     correct: 'xiǎng (vouloir)',
     feedback_fr: "Rappel: Verbe auxiliaire avant le verbe principal.",
   },
-  // Point 4: Possession (de)
   {
     id: 304,
     stage: 'post',
+    type: 'mcq',
     question: 'Nà shì tā ___ yīfu. (Ce sont ses vêtements)',
     options: ['de (de/ses)', 'ma (est-ce que)', 'ne (et toi)'],
     correct: 'de (de/ses)',
     feedback_fr: "Rappel: 'de' marque la possession.",
   },
-  // Point 5: Question Word (nǎr)
   {
     id: 305,
     stage: 'post',
+    type: 'mcq',
     question: 'Lǎoshī zài ___? (Où est le professeur ?)',
     options: ['nǎr (où)', 'shéi (qui)', 'jǐ (combien)'],
     correct: 'nǎr (où)',
     feedback_fr: "Rappel: 'nǎr' pour demander le lieu.",
   },
-  // Point 6: Existence (yǒu)
   {
     id: 306,
     stage: 'post',
+    type: 'mcq',
     question: 'Yǐzi shang ___ yī gè māo. (Il y a un chat sur la chaise)',
     options: ['yǒu (il y a)', 'shì (être)', 'kàn (regarder)'],
     correct: 'yǒu (il y a)',
     feedback_fr: "Rappel: 'yǒu' pour l'existence.",
   },
-  // Point 7: Emphasis (shì...de)
   {
     id: 307,
     stage: 'post',
+    type: 'mcq',
     question: 'Zhè ___ wǒ mǎi de. (C\'est moi qui l\'ai acheté)',
     options: ['shì (être)', 'huì (savoir)', 'zài (à)'],
     correct: 'shì (être)',
     feedback_fr: "Rappel: Structure d'emphase 'shì...de'.",
   },
-  // Point 8: Ability (huì)
   {
     id: 308,
     stage: 'post',
+    type: 'mcq',
     question: 'Tā ___ zuò fàn. (Elle sait cuisiner)',
     options: ['huì (savoir)', 'shì (être)', 'nǎr (où)'],
     correct: 'huì (savoir)',
     feedback_fr: "Rappel: 'huì' pour une compétence apprise.",
   },
-  // Point 9: Negation (méi)
   {
     id: 309,
     stage: 'post',
+    type: 'mcq',
     question: 'Tā ___ chī fàn. (Il n\'a pas mangé)',
     options: ['méi (n\'avoir pas)', 'bù (ne...pas)', 'tài (trop)'],
     correct: 'méi (n\'avoir pas)',
     feedback_fr: "Rappel: 'méi' est la négation pour les actions passées ou 'yǒu'.",
   },
-  // Point 10: Too... (tài...le)
   {
     id: 310,
     stage: 'post',
+    type: 'mcq',
     question: 'Zhège píngguǒ ___ dà le. (Cette pomme est trop grosse)',
     options: ['tài (trop)', 'hěn (très)', 'bù (non)'],
     correct: 'tài (trop)',
