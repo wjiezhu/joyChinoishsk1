@@ -1,9 +1,9 @@
 
 // services/api.ts
 
-// 🚨 URL provided by user. 
-// NOTE: ".../dev" URLs are for testing and require the owner to be logged in. 
-// For public student access, ensure you use the Deployment URL ending in ".../exec".
+// 🚨 【重要】请将下方的 URL 替换为您在 Google Apps Script "Deploy -> Web app" 后获得的 URL
+// 必须以 "/exec" 结尾，不能是 "/dev"。
+// 必须设置 "Who has access" 为 "Anyone"。
 const API_ENDPOINT = "https://script.google.com/macros/s/AKfycbz9OmDmH2ML3VLfK8vcGPFN-vb6bJ6S1jWHf3l8Y1o/dev"; 
 
 export interface QuestionDetail {
@@ -34,6 +34,13 @@ export interface WorkbookPayload {
 }
 
 export const sendDataToBackend = async (data: SyntaxExamPayload | WorkbookPayload) => {
+  // 🛡️ Safety Check for Developer URL
+  if (API_ENDPOINT.endsWith('/dev')) {
+    alert("系统配置错误：请使用 '/exec' 结尾的发布链接，不要使用 '/dev' 测试链接。请在 Google Apps Script 中重新部署为 Web App (Who has access: Anyone)。");
+    console.error("❌ API Error: You are using a '/dev' URL. This will not work for users. Deploy as Web App -> Anyone -> Use '/exec' URL.");
+    return;
+  }
+
   try {
     // We use 'no-cors' and 'text/plain' to strictly avoid CORS preflight (OPTIONS) requests.
     // Google Apps Script doPost handles text/plain body parsing via JSON.parse(e.postData.contents).
