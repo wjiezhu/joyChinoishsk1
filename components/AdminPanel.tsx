@@ -1,6 +1,8 @@
+
 import React, { useState } from 'react';
 import { UserState } from '../types';
 import Button from './Button';
+import { testBackendConnection } from '../services/api';
 
 interface AdminPanelProps {
   userState: UserState;
@@ -10,6 +12,7 @@ interface AdminPanelProps {
 const AdminPanel: React.FC<AdminPanelProps> = ({ userState, onClose }) => {
   const [password, setPassword] = useState('');
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [testStatus, setTestStatus] = useState<'idle' | 'sending' | 'sent'>('idle');
 
   const handleLogin = () => {
     if (password === 'hassan2') {
@@ -17,6 +20,14 @@ const AdminPanel: React.FC<AdminPanelProps> = ({ userState, onClose }) => {
     } else {
       alert("Mot de passe incorrect");
     }
+  };
+
+  const handleTestConnection = async () => {
+    setTestStatus('sending');
+    await testBackendConnection();
+    setTestStatus('sent');
+    // We can't know for sure if it succeeded due to no-cors, but we verify the network call was made.
+    setTimeout(() => setTestStatus('idle'), 3000);
   };
 
   const downloadCSV = () => {
@@ -75,9 +86,32 @@ const AdminPanel: React.FC<AdminPanelProps> = ({ userState, onClose }) => {
                 <p><strong>Scores:</strong> Pre: {userState.scores.pre}, Post: {userState.scores.post}</p>
                 <p><strong>Badges:</strong> {userState.badges.length}</p>
               </div>
-              <Button onClick={downloadCSV} fullWidth variant="primary">
-                📥 Exporter CSV
-              </Button>
+              
+              <div className="space-y-3">
+                <h4 className="font-semibold text-slate-700">Actions</h4>
+                
+                <Button onClick={downloadCSV} fullWidth variant="primary">
+                  📥 Exporter CSV (Local)
+                </Button>
+
+                <div className="pt-4 border-t border-slate-100">
+                  <p className="text-xs text-slate-500 mb-2">Google Sheet Debug:</p>
+                  <Button 
+                    onClick={handleTestConnection} 
+                    fullWidth 
+                    variant={testStatus === 'sent' ? 'secondary' : 'primary'}
+                    className={testStatus === 'sent' ? 'bg-green-50 border-green-200 text-green-700' : 'bg-slate-600 hover:bg-slate-700 shadow-none'}
+                    disabled={testStatus === 'sending'}
+                  >
+                    {testStatus === 'idle' && "📡 测试连接 (Test Connection)"}
+                    {testStatus === 'sending' && "正在发送..."}
+                    {testStatus === 'sent' && "✅ 已发送! 请检查 Google Sheet"}
+                  </Button>
+                  <p className="text-[10px] text-slate-400 mt-1">
+                    点击后请去 Google Sheet 查看是否出现 "Debug_Logs" 页面或新行。
+                  </p>
+                </div>
+              </div>
             </div>
           )}
         </div>

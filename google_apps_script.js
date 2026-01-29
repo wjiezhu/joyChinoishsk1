@@ -5,43 +5,43 @@
  * Instructions:
  * 1. Open your Google Sheet.
  * 2. Go to Extensions > Apps Script.
- * 3. Paste this code into Code.gs.
- * 4. Click "Deploy" > "New deployment".
- * 5. Select type "Web app".
- * 6. Configuration:
- *    - Description: "v1"
- *    - Execute as: "Me" (your email)
- *    - Who has access: "Anyone" (IMPORTANT!)
- * 7. Click "Deploy" and copy the "Web app URL" (ends with /exec).
- * 8. Paste the URL into `services/api.ts` in your React app.
+ * 3. Paste this code into Code.gs (Delete old code).
+ * 4. IMPORTANT: Click "Deploy" > "Manage deployments".
+ * 5. Click the "Edit" (pencil) icon.
+ * 6. *** CRITICAL STEP ***: In the "Version" dropdown, select "New version".
+ * 7. Ensure "Execute as" is "Me" and "Who has access" is "Anyone".
+ * 8. Click "Deploy".
+ * 9. Verify the URL ends in "/exec".
  */
 
 function doPost(e) {
   var lock = LockService.getScriptLock();
-  // Wait for up to 10 seconds for other requests to finish.
   lock.tryLock(10000);
 
   try {
-    // 1. Parse the incoming data
-    // The React app sends data as 'text/plain' to avoid CORS preflight,
-    // so we parse the raw string body.
     var jsonString = e.postData.contents;
     var data = JSON.parse(jsonString);
-    
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var timestamp = new Date();
+    var formattedDate = Utilities.formatDate(timestamp, ss.getSpreadsheetTimeZone(), "yyyy-MM-dd");
 
-    // 2. Handle Syntax Exam Data
+    // 0. Handle PING (Debug Test)
+    if (data.type === 'PING') {
+       var debugSheet = getOrCreateSheet(ss, 'Debug_Logs', ['Timestamp', 'Message', 'Status']);
+       debugSheet.appendRow([timestamp, data.message, 'Success']);
+       return ContentService.createTextOutput(JSON.stringify({status: 'success', type: 'ping'}))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // 1. Handle Syntax Exam Data
     if (data.type === 'SYNTAX_EXAM') {
       var summarySheet = getOrCreateSheet(ss, 'Exam_Summary', [
         'Timestamp', 'Date', 'Time', 'Student_ID', 'Group_Type', 'Pre_Score', 'Post_Score', 'Duration_Sec'
       ]);
       
       var duration = (data.endTime - data.startTime) / 1000;
-      var formattedDate = Utilities.formatDate(timestamp, ss.getSpreadsheetTimeZone(), "yyyy-MM-dd");
       var formattedTime = Utilities.formatDate(timestamp, ss.getSpreadsheetTimeZone(), "HH:mm:ss");
 
-      // Log Summary
       summarySheet.appendRow([
         timestamp,
         formattedDate,
@@ -53,7 +53,6 @@ function doPost(e) {
         duration
       ]);
 
-      // Log Details (Question by Question)
       var detailsSheet = getOrCreateSheet(ss, 'Exam_Details', [
         'Timestamp', 'Student_ID', 'Group_Type', 'Question_ID', 'Stage', 'Is_Correct', 'Selected_Answer', 'Latency_ms'
       ]);
@@ -71,20 +70,16 @@ function doPost(e) {
             d.latency
           ];
         });
-        
-        // Write all detail rows at once for speed
         detailsSheet.getRange(detailsSheet.getLastRow() + 1, 1, detailRows.length, detailRows[0].length)
           .setValues(detailRows);
       }
     } 
     
-    // 3. Handle Workbook Data
+    // 2. Handle Workbook Data
     else if (data.type === 'WORKBOOK') {
       var wbSheet = getOrCreateSheet(ss, 'Workbook_Progress', [
         'Timestamp', 'Date', 'Student_ID', 'Lesson_Completed'
       ]);
-      
-      var formattedDate = Utilities.formatDate(timestamp, ss.getSpreadsheetTimeZone(), "yyyy-MM-dd");
       
       wbSheet.appendRow([
         timestamp,
@@ -94,12 +89,10 @@ function doPost(e) {
       ]);
     }
 
-    // Return Success
     return ContentService.createTextOutput(JSON.stringify({status: 'success'}))
       .setMimeType(ContentService.MimeType.JSON);
 
   } catch (error) {
-    // Return Error
     return ContentService.createTextOutput(JSON.stringify({status: 'error', message: error.toString()}))
       .setMimeType(ContentService.MimeType.JSON);
   } finally {
@@ -107,10 +100,6 @@ function doPost(e) {
   }
 }
 
-/**
- * Helper to get a sheet or create it if it doesn't exist.
- * Also sets up the header row if creating a new sheet.
- */
 function getOrCreateSheet(ss, name, headers) {
   var sheet = ss.getSheetByName(name);
   if (!sheet) {
