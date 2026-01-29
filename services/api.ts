@@ -1,11 +1,8 @@
 
 // services/api.ts
 
-// 🚨🚨🚨 请在此处粘贴您以 "/exec" 结尾的 URL 🚨🚨🚨
-// 1. Google Apps Script -> Deploy -> Manage deployments
-// 2. Edit -> Version: New version -> Who has access: Anyone -> Deploy
-// 3. 复制 Web app URL
-const API_ENDPOINT = "https://script.google.com/macros/s/AKfycbx-JcH4uv9NZjGqL8iZhPpMYDTLyJpme_LqMnlFBycAJdZ0g6OUpNKMb3GpP_vc2Oc/exec"; 
+// 🚨🚨🚨 必须更新：请在此处粘贴您刚刚在 "New deployment" 中生成的 URL 🚨🚨🚨
+const API_ENDPOINT = "https://script.google.com/macros/s/AKfycbz_XXXXXXXX_CHANGE_THIS_TO_YOUR_NEW_URL/exec"; 
 
 export interface QuestionDetail {
   id: number;
@@ -42,7 +39,14 @@ export interface PingPayload {
 }
 
 export const sendDataToBackend = async (data: SyntaxExamPayload | WorkbookPayload | PingPayload) => {
-  console.log(`🚀 [${data.type}] 准备发送数据...`, data);
+  // Debug Log: Check which URL is actually being used
+  console.log(`🚀 [${data.type}] 发送目标 URL:`, API_ENDPOINT);
+  console.log(`📦 [${data.type}] 数据内容:`, data);
+
+  if (API_ENDPOINT.includes('CHANGE_THIS') || !API_ENDPOINT.startsWith('http')) {
+    alert("❌ 错误：请在 services/api.ts 中更新您的 Google Script URL！");
+    return false;
+  }
 
   // Warning only, do not block
   if (API_ENDPOINT.includes('/dev')) {
@@ -51,7 +55,6 @@ export const sendDataToBackend = async (data: SyntaxExamPayload | WorkbookPayloa
 
   try {
     // 使用 fetch 发送 POST 请求
-    // mode: 'no-cors' 是必须的，因为 Google Apps Script 不支持标准的 CORS 响应头。
     await fetch(API_ENDPOINT, {
       method: 'POST',
       mode: 'no-cors', 
@@ -61,7 +64,7 @@ export const sendDataToBackend = async (data: SyntaxExamPayload | WorkbookPayloa
       body: JSON.stringify(data),
     });
 
-    console.log(`✅ [${data.type}] 请求已发出 (No-CORS). 请检查 Google Sheet。`);
+    console.log(`✅ [${data.type}] 请求已发出 (No-CORS). 请去 Google Sheet 检查 "Raw_Logs" 页面。`);
     return true;
   } catch (error) {
     console.error(`❌ [${data.type}] 发送失败:`, error);
@@ -72,7 +75,7 @@ export const sendDataToBackend = async (data: SyntaxExamPayload | WorkbookPayloa
 export const testBackendConnection = async () => {
   const success = await sendDataToBackend({
     type: 'PING',
-    message: 'Test Connection from App',
+    message: 'Test Connection v2',
     timestamp: Date.now()
   });
   return success;

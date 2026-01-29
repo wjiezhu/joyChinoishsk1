@@ -1,40 +1,47 @@
 
 /**
- * Google Apps Script for HSK1ReviewWithJoy
+ * Google Apps Script for HSK1ReviewWithJoy (Robust Debug Version)
  * 
  * Instructions:
- * 1. Open your Google Sheet.
- * 2. Go to Extensions > Apps Script.
- * 3. Paste this code into Code.gs (Delete old code).
- * 4. IMPORTANT: Click "Deploy" > "Manage deployments".
- * 5. Click the "Edit" (pencil) icon.
- * 6. *** CRITICAL STEP ***: In the "Version" dropdown, select "New version".
- * 7. Ensure "Execute as" is "Me" and "Who has access" is "Anyone".
- * 8. Click "Deploy".
- * 9. Verify the URL ends in "/exec".
+ * 1. Open Google Sheet > Extensions > Apps Script.
+ * 2. Paste this code.
+ * 3. IMPORTANT: Deploy as a *NEW* deployment to get a FRESH URL (see step 2 in chat).
  */
 
 function doPost(e) {
   var lock = LockService.getScriptLock();
   lock.tryLock(10000);
 
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var timestamp = new Date();
+  
+  // 1. Emergency Logging (Create Raw_Logs sheet first)
+  // This helps us verify if the request even reached Google.
+  var rawSheet = getOrCreateSheet(ss, 'Raw_Logs', ['Timestamp', 'Status', 'Data_Preview']);
+
   try {
+    // Check if event object exists
+    if (!e || !e.postData || !e.postData.contents) {
+      rawSheet.appendRow([timestamp, 'Error', 'No postData received']);
+      return ContentService.createTextOutput(JSON.stringify({status: 'error', message: 'No data'}))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
     var jsonString = e.postData.contents;
+    // Log that we received something (truncate if too long)
+    rawSheet.appendRow([timestamp, 'Received', jsonString.substring(0, 100) + '...']);
+
     var data = JSON.parse(jsonString);
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var timestamp = new Date();
     var formattedDate = Utilities.formatDate(timestamp, ss.getSpreadsheetTimeZone(), "yyyy-MM-dd");
 
     // 0. Handle PING (Debug Test)
     if (data.type === 'PING') {
        var debugSheet = getOrCreateSheet(ss, 'Debug_Logs', ['Timestamp', 'Message', 'Status']);
        debugSheet.appendRow([timestamp, data.message, 'Success']);
-       return ContentService.createTextOutput(JSON.stringify({status: 'success', type: 'ping'}))
-        .setMimeType(ContentService.MimeType.JSON);
     }
 
-    // 1. Handle Syntax Exam Data
-    if (data.type === 'SYNTAX_EXAM') {
+    // 2. Handle Syntax Exam Data
+    else if (data.type === 'SYNTAX_EXAM') {
       var summarySheet = getOrCreateSheet(ss, 'Exam_Summary', [
         'Timestamp', 'Date', 'Time', 'Student_ID', 'Group_Type', 'Pre_Score', 'Post_Score', 'Duration_Sec'
       ]);
@@ -75,7 +82,7 @@ function doPost(e) {
       }
     } 
     
-    // 2. Handle Workbook Data
+    // 3. Handle Workbook Data
     else if (data.type === 'WORKBOOK') {
       var wbSheet = getOrCreateSheet(ss, 'Workbook_Progress', [
         'Timestamp', 'Date', 'Student_ID', 'Lesson_Completed'
@@ -93,6 +100,8 @@ function doPost(e) {
       .setMimeType(ContentService.MimeType.JSON);
 
   } catch (error) {
+    // Log the actual error to Raw_Logs
+    rawSheet.appendRow([timestamp, 'CRITICAL ERROR', error.toString()]);
     return ContentService.createTextOutput(JSON.stringify({status: 'error', message: error.toString()}))
       .setMimeType(ContentService.MimeType.JSON);
   } finally {
