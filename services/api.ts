@@ -2,7 +2,7 @@
 // services/api.ts
 
 // 🚨🚨🚨 必须更新：请在此处粘贴您刚刚在 "New deployment" 中生成的 URL 🚨🚨🚨
-const API_ENDPOINT = "https://script.google.com/macros/s/AKfycbz_XXXXXXXX_CHANGE_THIS_TO_YOUR_NEW_URL/exec"; 
+const API_ENDPOINT = "https://script.google.com/macros/s/AKfycbynjiqYLG4a1pL8vMlAqjNgD0WH2dPuKWNZB1dZIA83RGt_pIHoPX6_9XTuDhWvOlDH/exec"; 
 
 export interface QuestionDetail {
   id: number;

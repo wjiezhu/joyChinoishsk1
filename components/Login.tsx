@@ -1,6 +1,7 @@
 
 import React, { useState } from 'react';
 import Button from './Button';
+import { VALID_STUDENT_IDS } from '../constants';
 
 interface LoginProps {
   onLogin: (studentId: string, groupType: 'A' | 'B') => void;
@@ -16,8 +17,13 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
     const id = studentId.trim();
 
     // Validation
-    if (!id || isNaN(Number(id))) {
-      setError("Veuillez entrer un numéro d'étudiant valide (chiffres uniquement).");
+    if (!id) {
+      setError("Veuillez entrer un numéro d'étudiant.");
+      return;
+    }
+
+    if (!VALID_STUDENT_IDS.includes(id)) {
+      setError("Numéro d'étudiant non reconnu. Veuillez vérifier votre identifiant.");
       return;
     }
     

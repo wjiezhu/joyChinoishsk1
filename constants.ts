@@ -1,6 +1,15 @@
 
 import { VocabularyItem, QuestionItem } from './types';
 
+export const VALID_STUDENT_IDS = [
+  '182934', '592831', '740192', '385019', '629401', 
+  '103845', '958273', '274105', '483920', '516284', 
+  '830571', '692043', '317582', '405918', '726394',
+  '293847', '601928', '475829', '192837', '584736', 
+  '920184', '384756', '758493', '203948', '615273', 
+  '849502', '372819', '506192', '938475', '162738'
+];
+
 export const VOCABULARY_DATA: VocabularyItem[] = [
   // --- Salutations & Politesse (Greetings) ---
   { hanzi: '你好', pinyin: 'nǐ hǎo', english: 'Hello', category: 'Salutation' },
