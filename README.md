@@ -32,6 +32,6 @@ No API key is needed. Test results are sent to the Google Apps Script address in
 
 ## Built with
 
-React, TypeScript and Vite. The project started from a Google AI Studio template.
+React, TypeScript and Vite.
 
 Made by [Joy](https://wjiezhu.github.io). My later work on tones is in [PinYintone](https://github.com/wjiezhu/PinYintone).
